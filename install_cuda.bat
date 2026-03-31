@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul 2>&1
 echo ========================================
-echo TranslateGemma Desktop Tool
+echo ShieldTranslate
 echo CUDA Version Installer
 echo ========================================
 echo.

@@ -1,5 +1,5 @@
 """
-Configuration module for TranslateGemma Desktop Tool
+Configuration module for ShieldTranslate
 """
 import json
 import os
@@ -8,15 +8,15 @@ from dataclasses import dataclass, asdict
 from typing import Optional
 
 # Application paths
-APP_NAME = "TranslateGemma Desktop"
+APP_NAME = "ShieldTranslate"
 APP_VERSION = "1.0.0"
 
 # Default paths
-CONFIG_DIR = Path.home() / ".translategemma"
+CONFIG_DIR = Path.home() / ".shieldtranslate"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 MODELS_DIR = CONFIG_DIR / "models"
 
-# Supported languages (TranslateGemma supports 55 languages)
+# Supported languages (55-language coverage)
 SUPPORTED_LANGUAGES = {
     "en": "English",
     "zh-TW": "繁體中文",

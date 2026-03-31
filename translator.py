@@ -1,5 +1,5 @@
 """
-Translation engine using TranslateGemma with llama-cpp-python
+Translation engine for ShieldTranslate using llama-cpp-python
 """
 import os
 import re
@@ -22,8 +22,8 @@ class TranslationResult:
     error_message: Optional[str] = None
 
 
-class TranslateGemmaEngine:
-    """Translation engine using TranslateGemma GGUF model"""
+class ShieldTranslateEngine:
+    """Translation engine used by ShieldTranslate"""
 
     def __init__(self, config: AppConfig):
         self.config = config
@@ -117,15 +117,15 @@ class TranslateGemmaEngine:
 
     def _build_prompt(self, text: str, source_lang: str, target_lang: str) -> str:
         """
-        Build the translation prompt for TranslateGemma
+        Build the translation prompt.
 
-        TranslateGemma uses a specific format for translation tasks.
+        The model uses a turn-based instruction format for translation tasks.
         """
         # Get language names for better context
         source_name = SUPPORTED_LANGUAGES.get(source_lang, source_lang)
         target_name = SUPPORTED_LANGUAGES.get(target_lang, target_lang)
 
-        # TranslateGemma prompt format - instruct to output only the translation
+        # Prompt format: output only the translated text.
         prompt = f"""<start_of_turn>user
 Translate from {source_name} to {target_name}. Output ONLY the translated text, nothing else. No labels, no explanations, just the translation.
 
@@ -241,7 +241,7 @@ class TranslationManager:
 
     def __init__(self):
         self.config = AppConfig.load()
-        self.engine = TranslateGemmaEngine(self.config)
+        self.engine = ShieldTranslateEngine(self.config)
         self._model_lock = threading.RLock()
 
     def reload_config(self):
@@ -308,7 +308,7 @@ class TranslationManager:
 
                 # Reload model with new settings
                 self.engine.unload_model()
-                self.engine = TranslateGemmaEngine(self.config)
+                self.engine = ShieldTranslateEngine(self.config)
 
     def switch_model(self, model_type: str):
         """Switch to a different model quantization"""
@@ -320,4 +320,4 @@ class TranslationManager:
 
                 # Unload current model
                 self.engine.unload_model()
-                self.engine = TranslateGemmaEngine(self.config)
+                self.engine = ShieldTranslateEngine(self.config)

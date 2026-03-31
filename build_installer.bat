@@ -2,7 +2,7 @@
 chcp 65001 >nul 2>&1
 setlocal
 
-set "APP_NAME=TranslateGemmaDesktop"
+set "APP_NAME=ShieldTranslate"
 set "APP_EXE=dist\%APP_NAME%\%APP_NAME%.exe"
 set "ISS_FILE=installer.iss"
 

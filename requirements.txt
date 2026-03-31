@@ -1,4 +1,4 @@
-# TranslateGemma Desktop Tool - Requirements
+# ShieldTranslate - Requirements
 # Python 3.10+ recommended
 
 # Core translation engine (GGUF support)

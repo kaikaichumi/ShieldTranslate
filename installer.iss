@@ -1,23 +1,26 @@
-#define MyAppName "TranslateGemma Desktop"
+#define MyAppName "ShieldTranslate"
 #define MyAppVersion "1.0.0"
-#define MyAppPublisher "TranslateGemma Desktop"
-#define MyAppExeName "TranslateGemmaDesktop.exe"
+#define MyAppPublisher "ShieldTranslate"
+#define MyAppExeName "ShieldTranslate.exe"
 #define MyOutputDir "installer_output"
+#define MyAppIcon "assets\\icons\\shieldtranslate.ico"
 
 [Setup]
 AppId={{9ED9E561-73A8-4CC5-B30A-C0F86914717D}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\TranslateGemmaDesktop
+DefaultDirName={autopf}\ShieldTranslate
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir={#MyOutputDir}
-OutputBaseFilename=TranslateGemmaDesktop-Setup
+OutputBaseFilename=ShieldTranslate-Setup
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64
+SetupIconFile={#MyAppIcon}
+UninstallDisplayIcon={app}\\{#MyAppExeName}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -26,7 +29,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "dist\TranslateGemmaDesktop\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "dist\ShieldTranslate\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

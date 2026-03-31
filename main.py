@@ -1,7 +1,7 @@
 """
-TranslateGemma Desktop Tool - Main Entry Point
+ShieldTranslate - Main Entry Point
 
-A local translation tool using TranslateGemma model with GGUF quantization.
+A local translation tool using GGUF quantized models.
 Supports 55 languages with CPU/CUDA acceleration options.
 """
 import sys
