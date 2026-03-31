@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>懸浮工具樣式調整器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .controls {
+            width: 320px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            max-height: calc(100vh - 200px);
+        }
+
+        .preview-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #252540;
+            border-radius: 12px;
+            padding: 40px;
+        }
+
+        .section {
+            background: #252540;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-group {
+            margin-bottom: 12px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #ccc;
+        }
+
+        label span {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            color: #888;
+            font-size: 11px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #3a3a5a;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #0078d4;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 32px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 6px 12px;
+            background: #3a3a5a;
+            border: none;
+            border-radius: 4px;
+            color: #ccc;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: #4a4a6a;
+        }
+
+        .preset-btn.active {
+            background: #0078d4;
+            color: white;
+        }
+
+        /* Floating Widget Preview */
+        .floating-preview {
+            width: 260px;
+            border-radius: var(--widget-radius);
+            overflow: hidden;
+            box-shadow: var(--widget-shadow);
+            transition: all 0.2s;
+        }
+
+        .floating-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: move;
+        }
+
+        .floating-title {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .floating-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floating-content {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .floating-input {
+            width: 100%;
+            padding: 8px;
+            border-radius: var(--input-radius);
+            font-size: 12px;
+            resize: none;
+        }
+
+        .floating-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .floating-action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: var(--btn-radius);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .floating-status {
+            font-size: 11px;
+            text-align: center;
+            padding: 4px;
+        }
+
+        .floating-output {
+            width: 100%;
+            padding: 8px;
+            border-radius: var(--input-radius);
+            font-size: 12px;
+            min-height: 60px;
+            resize: none;
+        }
+
+        .floating-bottom-btns {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+
+        .floating-small-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: var(--btn-radius);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Prompt Output */
+        .prompt-area {
+            background: #252540;
+            border-top: 1px solid #3a3a5a;
+            padding: 16px 20px;
+        }
+
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .prompt-title {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .copy-btn {
+            padding: 6px 16px;
+            background: #0078d4;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #106ebe;
+        }
+
+        .copy-btn.copied {
+            background: #107c10;
+        }
+
+        .prompt-output {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #ccc;
+            background: #1a1a2e;
+            padding: 12px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="controls">
+            <div class="section">
+                <div class="section-title">預設樣式</div>
+                <div class="presets">
+                    <button class="preset-btn active" onclick="applyPreset('default')">預設</button>
+                    <button class="preset-btn" onclick="applyPreset('dark')">深色</button>
+                    <button class="preset-btn" onclick="applyPreset('glass')">毛玻璃</button>
+                    <button class="preset-btn" onclick="applyPreset('minimal')">極簡</button>
+                    <button class="preset-btn" onclick="applyPreset('vibrant')">活潑</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">容器樣式</div>
+                <div class="control-group">
+                    <label>背景顏色 <span id="bgColorVal">#f5f5f5</span></label>
+                    <input type="color" id="bgColor" value="#f5f5f5" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>邊框顏色 <span id="borderColorVal">#cccccc</span></label>
+                    <input type="color" id="borderColor" value="#cccccc" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>邊框寬度 <span id="borderWidthVal">1px</span></label>
+                    <input type="range" id="borderWidth" min="0" max="4" value="1" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>圓角 <span id="radiusVal">8px</span></label>
+                    <input type="range" id="radius" min="0" max="24" value="8" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>陰影模糊 <span id="shadowBlurVal">10px</span></label>
+                    <input type="range" id="shadowBlur" min="0" max="40" value="10" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>陰影透明度 <span id="shadowOpacityVal">0.15</span></label>
+                    <input type="range" id="shadowOpacity" min="0" max="50" value="15" oninput="updatePreview()">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">按鈕樣式</div>
+                <div class="control-group">
+                    <label>主要按鈕顏色 <span id="btnColorVal">#0078d4</span></label>
+                    <input type="color" id="btnColor" value="#0078d4" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>按鈕懸停顏色 <span id="btnHoverVal">#106ebe</span></label>
+                    <input type="color" id="btnHover" value="#106ebe" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>按鈕圓角 <span id="btnRadiusVal">4px</span></label>
+                    <input type="range" id="btnRadius" min="0" max="16" value="4" oninput="updatePreview()">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">輸入框樣式</div>
+                <div class="control-group">
+                    <label>輸入框背景 <span id="inputBgVal">#ffffff</span></label>
+                    <input type="color" id="inputBg" value="#ffffff" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>輸入框邊框 <span id="inputBorderVal">#dddddd</span></label>
+                    <input type="color" id="inputBorder" value="#dddddd" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>輸入框圓角 <span id="inputRadiusVal">4px</span></label>
+                    <input type="range" id="inputRadius" min="0" max="12" value="4" oninput="updatePreview()">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">文字樣式</div>
+                <div class="control-group">
+                    <label>標題顏色 <span id="titleColorVal">#333333</span></label>
+                    <input type="color" id="titleColor" value="#333333" oninput="updatePreview()">
+                </div>
+                <div class="control-group">
+                    <label>狀態文字顏色 <span id="statusColorVal">#666666</span></label>
+                    <input type="color" id="statusColor" value="#666666" oninput="updatePreview()">
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-area">
+            <div class="floating-preview" id="floatingPreview">
+                <div class="floating-header" id="floatingHeader">
+                    <span class="floating-title" id="floatingTitle">🌐 翻譯工具</span>
+                    <button class="floating-btn" id="collapseBtn">−</button>
+                </div>
+                <div class="floating-content" id="floatingContent">
+                    <div style="display: flex; gap: 8px; font-size: 11px;">
+                        <span>英文 →</span>
+                        <span>繁體中文</span>
+                    </div>
+                    <textarea class="floating-input" id="floatingInput" rows="2" placeholder="輸入文字..."></textarea>
+                    <div class="floating-buttons">
+                        <button class="floating-action-btn" id="translateBtn">翻譯</button>
+                        <button class="floating-action-btn" id="pasteBtn" style="flex: none; width: auto; padding: 8px 12px;">📋 貼上</button>
+                        <button class="floating-action-btn" id="screenshotBtn" style="flex: none; width: 36px;">📷</button>
+                    </div>
+                    <div class="floating-status" id="floatingStatus">就緒</div>
+                    <textarea class="floating-output" id="floatingOutput" rows="3" readonly placeholder="翻譯結果..."></textarea>
+                    <div class="floating-bottom-btns">
+                        <button class="floating-small-btn" id="sendMainBtn">📤 主視窗</button>
+                        <button class="floating-small-btn" id="copyResultBtn">複製結果</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="prompt-area">
+        <div class="prompt-header">
+            <span class="prompt-title">樣式程式碼輸出</span>
+            <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">複製樣式</button>
+        </div>
+        <div class="prompt-output" id="promptOutput"></div>
+    </div>
+
+    <script>
+        const DEFAULTS = {
+            bgColor: '#f5f5f5',
+            borderColor: '#cccccc',
+            borderWidth: 1,
+            radius: 8,
+            shadowBlur: 10,
+            shadowOpacity: 15,
+            btnColor: '#0078d4',
+            btnHover: '#106ebe',
+            btnRadius: 4,
+            inputBg: '#ffffff',
+            inputBorder: '#dddddd',
+            inputRadius: 4,
+            titleColor: '#333333',
+            statusColor: '#666666'
+        };
+
+        const PRESETS = {
+            default: { ...DEFAULTS },
+            dark: {
+                bgColor: '#2d2d2d',
+                borderColor: '#444444',
+                borderWidth: 1,
+                radius: 8,
+                shadowBlur: 20,
+                shadowOpacity: 30,
+                btnColor: '#0078d4',
+                btnHover: '#106ebe',
+                btnRadius: 4,
+                inputBg: '#3d3d3d',
+                inputBorder: '#555555',
+                inputRadius: 4,
+                titleColor: '#ffffff',
+                statusColor: '#aaaaaa'
+            },
+            glass: {
+                bgColor: '#ffffff',
+                borderColor: '#e0e0e0',
+                borderWidth: 1,
+                radius: 16,
+                shadowBlur: 30,
+                shadowOpacity: 20,
+                btnColor: '#6366f1',
+                btnHover: '#4f46e5',
+                btnRadius: 8,
+                inputBg: '#f8f9fa',
+                inputBorder: '#e9ecef',
+                inputRadius: 8,
+                titleColor: '#1f2937',
+                statusColor: '#6b7280'
+            },
+            minimal: {
+                bgColor: '#ffffff',
+                borderColor: '#e5e5e5',
+                borderWidth: 1,
+                radius: 4,
+                shadowBlur: 4,
+                shadowOpacity: 8,
+                btnColor: '#171717',
+                btnHover: '#404040',
+                btnRadius: 2,
+                inputBg: '#fafafa',
+                inputBorder: '#e5e5e5',
+                inputRadius: 2,
+                titleColor: '#171717',
+                statusColor: '#737373'
+            },
+            vibrant: {
+                bgColor: '#fef3c7',
+                borderColor: '#f59e0b',
+                borderWidth: 2,
+                radius: 12,
+                shadowBlur: 16,
+                shadowOpacity: 25,
+                btnColor: '#f59e0b',
+                btnHover: '#d97706',
+                btnRadius: 6,
+                inputBg: '#fffbeb',
+                inputBorder: '#fcd34d',
+                inputRadius: 6,
+                titleColor: '#92400e',
+                statusColor: '#b45309'
+            }
+        };
+
+        let state = { ...DEFAULTS };
+
+        function applyPreset(name) {
+            state = { ...PRESETS[name] };
+
+            // Update all controls
+            document.getElementById('bgColor').value = state.bgColor;
+            document.getElementById('borderColor').value = state.borderColor;
+            document.getElementById('borderWidth').value = state.borderWidth;
+            document.getElementById('radius').value = state.radius;
+            document.getElementById('shadowBlur').value = state.shadowBlur;
+            document.getElementById('shadowOpacity').value = state.shadowOpacity;
+            document.getElementById('btnColor').value = state.btnColor;
+            document.getElementById('btnHover').value = state.btnHover;
+            document.getElementById('btnRadius').value = state.btnRadius;
+            document.getElementById('inputBg').value = state.inputBg;
+            document.getElementById('inputBorder').value = state.inputBorder;
+            document.getElementById('inputRadius').value = state.inputRadius;
+            document.getElementById('titleColor').value = state.titleColor;
+            document.getElementById('statusColor').value = state.statusColor;
+
+            // Update preset buttons
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === getPresetLabel(name));
+            });
+
+            updatePreview();
+        }
+
+        function getPresetLabel(name) {
+            const labels = { default: '預設', dark: '深色', glass: '毛玻璃', minimal: '極簡', vibrant: '活潑' };
+            return labels[name];
+        }
+
+        function updatePreview() {
+            // Read all values
+            state.bgColor = document.getElementById('bgColor').value;
+            state.borderColor = document.getElementById('borderColor').value;
+            state.borderWidth = parseInt(document.getElementById('borderWidth').value);
+            state.radius = parseInt(document.getElementById('radius').value);
+            state.shadowBlur = parseInt(document.getElementById('shadowBlur').value);
+            state.shadowOpacity = parseInt(document.getElementById('shadowOpacity').value);
+            state.btnColor = document.getElementById('btnColor').value;
+            state.btnHover = document.getElementById('btnHover').value;
+            state.btnRadius = parseInt(document.getElementById('btnRadius').value);
+            state.inputBg = document.getElementById('inputBg').value;
+            state.inputBorder = document.getElementById('inputBorder').value;
+            state.inputRadius = parseInt(document.getElementById('inputRadius').value);
+            state.titleColor = document.getElementById('titleColor').value;
+            state.statusColor = document.getElementById('statusColor').value;
+
+            // Update value displays
+            document.getElementById('bgColorVal').textContent = state.bgColor;
+            document.getElementById('borderColorVal').textContent = state.borderColor;
+            document.getElementById('borderWidthVal').textContent = state.borderWidth + 'px';
+            document.getElementById('radiusVal').textContent = state.radius + 'px';
+            document.getElementById('shadowBlurVal').textContent = state.shadowBlur + 'px';
+            document.getElementById('shadowOpacityVal').textContent = (state.shadowOpacity / 100).toFixed(2);
+            document.getElementById('btnColorVal').textContent = state.btnColor;
+            document.getElementById('btnHoverVal').textContent = state.btnHover;
+            document.getElementById('btnRadiusVal').textContent = state.btnRadius + 'px';
+            document.getElementById('inputBgVal').textContent = state.inputBg;
+            document.getElementById('inputBorderVal').textContent = state.inputBorder;
+            document.getElementById('inputRadiusVal').textContent = state.inputRadius + 'px';
+            document.getElementById('titleColorVal').textContent = state.titleColor;
+            document.getElementById('statusColorVal').textContent = state.statusColor;
+
+            // Apply to preview
+            const preview = document.getElementById('floatingPreview');
+            const header = document.getElementById('floatingHeader');
+            const content = document.getElementById('floatingContent');
+
+            preview.style.cssText = `
+                background-color: ${state.bgColor};
+                border: ${state.borderWidth}px solid ${state.borderColor};
+                border-radius: ${state.radius}px;
+                box-shadow: 0 4px ${state.shadowBlur}px rgba(0,0,0,${state.shadowOpacity / 100});
+            `;
+
+            document.getElementById('floatingTitle').style.color = state.titleColor;
+            document.getElementById('floatingStatus').style.color = state.statusColor;
+            document.getElementById('collapseBtn').style.cssText = `
+                background: ${state.btnColor};
+                color: white;
+                border-radius: ${state.btnRadius}px;
+            `;
+
+            // Input styles
+            const inputs = document.querySelectorAll('.floating-input, .floating-output');
+            inputs.forEach(input => {
+                input.style.cssText = `
+                    background: ${state.inputBg};
+                    border: 1px solid ${state.inputBorder};
+                    border-radius: ${state.inputRadius}px;
+                    color: ${state.titleColor};
+                `;
+            });
+
+            // Button styles
+            const actionBtns = document.querySelectorAll('.floating-action-btn');
+            actionBtns.forEach(btn => {
+                btn.style.cssText = `
+                    background: ${state.btnColor};
+                    color: white;
+                    border-radius: ${state.btnRadius}px;
+                `;
+            });
+
+            const smallBtns = document.querySelectorAll('.floating-small-btn');
+            smallBtns.forEach(btn => {
+                btn.style.cssText = `
+                    background: ${state.btnColor};
+                    color: white;
+                    border-radius: ${state.btnRadius}px;
+                `;
+            });
+
+            // Update preset button states
+            let matchedPreset = null;
+            for (const [name, preset] of Object.entries(PRESETS)) {
+                if (JSON.stringify(state) === JSON.stringify(preset)) {
+                    matchedPreset = name;
+                    break;
+                }
+            }
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (matchedPreset && btn.textContent === getPresetLabel(matchedPreset)) {
+                    btn.classList.add('active');
+                }
+            });
+
+            updatePrompt();
+        }
+
+        function darkenColor(hex, percent) {
+            const num = parseInt(hex.slice(1), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.max(0, (num >> 16) - amt);
+            const G = Math.max(0, ((num >> 8) & 0x00FF) - amt);
+            const B = Math.max(0, (num & 0x0000FF) - amt);
+            return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+        }
+
+        function updatePrompt() {
+            const btnPressed = darkenColor(state.btnColor, 20);
+
+            const styleCode = `    def setup_style(self):
+        """Setup widget style"""
+        self.setStyleSheet("""
+            FloatingWidget {
+                background-color: ${state.bgColor};
+                border: ${state.borderWidth}px solid ${state.borderColor};
+                border-radius: ${state.radius}px;
+            }
+            QTextEdit {
+                border: 1px solid ${state.inputBorder};
+                border-radius: ${state.inputRadius}px;
+                padding: 4px;
+                background-color: ${state.inputBg};
+                font-size: 12px;
+            }
+            QPushButton {
+                background-color: ${state.btnColor};
+                color: white;
+                border: none;
+                border-radius: ${state.btnRadius}px;
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            QPushButton:hover {
+                background-color: ${state.btnHover};
+            }
+            QPushButton:pressed {
+                background-color: ${btnPressed};
+            }
+            QPushButton:disabled {
+                background-color: #ccc;
+            }
+            QComboBox {
+                border: 1px solid ${state.inputBorder};
+                border-radius: ${state.inputRadius}px;
+                padding: 4px;
+                background-color: ${state.inputBg};
+            }
+            QLabel {
+                color: ${state.titleColor};
+            }
+        """)`;
+
+            document.getElementById('promptOutput').textContent = styleCode;
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('promptOutput').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '已複製！';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '複製樣式';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Initialize
+        updatePreview();
+    </script>
+</body>
+</html>

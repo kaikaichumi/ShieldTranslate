@@ -1,0 +1,16 @@
+venv/
+build/
+dist/
+_wheelcheck/
+.claude/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+test_output.txt
+test_error.txt
+installer_output/*.tmp
+1.24.0
+1.7.0
+3.0.0
