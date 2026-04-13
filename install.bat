@@ -14,23 +14,32 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [1/4] Creating virtual environment...
-if not exist "venv" (
-    python -m venv venv
+echo [1/4] Creating virtual environment (venv_cpu)...
+if not exist "venv_cpu" (
+    python -m venv venv_cpu
 )
 
 echo [2/4] Activating virtual environment...
-call venv\Scripts\activate.bat
+call venv_cpu\Scripts\activate.bat
 
 echo [3/4] Upgrading pip...
 python -m pip install --upgrade pip
 
-echo [4/4] Installing dependencies...
+echo [4/4] Installing dependencies (CPU version)...
 REM Install pre-built llama-cpp-python wheel for Windows (CPU version)
-pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+python -m pip install --only-binary=:all: llama-cpp-python==0.3.19 ^
+  --index-url https://abetlen.github.io/llama-cpp-python/whl/cpu ^
+  --extra-index-url https://pypi.org/simple
 
 REM Install other dependencies
-pip install PyQt6>=6.5.0 mss>=9.0.0 Pillow>=10.0.0 python-docx>=1.0.0 PyPDF2>=3.0.0 easyocr>=1.7.0 pymupdf>=1.24.0
+python -m pip install ^
+  "PyQt6>=6.5.0" ^
+  "mss>=9.0.0" ^
+  "Pillow>=10.0.0" ^
+  "python-docx>=1.0.0" ^
+  "PyPDF2>=3.0.0" ^
+  "easyocr>=1.7.0" ^
+  "pymupdf>=1.24.0"
 
 echo.
 echo ========================================
@@ -39,7 +48,7 @@ echo ========================================
 echo.
 echo To run the program:
 echo   1. Double-click run.bat
-echo   2. Or run: venv\Scripts\python main.py
+echo   2. Or run: venv_cpu\Scripts\python main.py
 echo.
 echo First run will download the translation model (~2.6 GB)
 echo.

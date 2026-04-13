@@ -14,7 +14,15 @@ from PyQt6.QtWidgets import (
     QSpinBox, QCheckBox, QDialogButtonBox, QFormLayout, QTabWidget,
     QSlider
 )
-from PyQt6.QtCore import Qt, QThread, pyqtSignal, QMimeData, QTimer, QLoggingCategory
+from PyQt6.QtCore import (
+    Qt,
+    QThread,
+    pyqtSignal,
+    QMimeData,
+    QTimer,
+    QLoggingCategory,
+    qInstallMessageHandler,
+)
 from PyQt6.QtGui import QAction, QIcon, QDragEnterEvent, QDropEvent, QFont
 
 from config import (
@@ -25,6 +33,13 @@ from translator import TranslationManager, TranslationResult
 from file_handler import FileHandler
 
 APP_ICON_PATH = Path(__file__).resolve().parent / "assets" / "icons" / "shieldtranslate.ico"
+
+
+def _qt_message_filter(_message_type, _context, message):
+    """Filter out noisy non-actionable Qt font fallback warnings."""
+    if message.startswith("qt.text.font.db: OpenType support missing for"):
+        return
+    sys.stderr.write(message + "\n")
 
 
 class TranslationWorker(QThread):
@@ -763,8 +778,8 @@ class MainWindow(QMainWindow):
 
             if not ocr_result.success:
                 QMessageBox.warning(
-                    self, "OCR failed",
-                    f"OCR failed: {ocr_result.error_message}\n\nInstall EasyOCR: pip install easyocr"
+                    self, "OCR 失敗",
+                    f"OCR 辨識失敗：{ocr_result.error_message}"
                 )
 
                 return
@@ -782,10 +797,10 @@ class MainWindow(QMainWindow):
 
         except ImportError:
             QMessageBox.warning(
-                self, "Missing OCR dependency",
-                "Please install EasyOCR:\n\n"
-                "pip install easyocr\n\n"
-                "You can still use file or text translation without OCR."
+                self, "OCR 功能無法使用",
+                "OCR 模組載入失敗。\n\n"
+                "請嘗試重新安裝應用程式。\n\n"
+                "文字翻譯與文件翻譯功能仍可正常使用。"
             )
         except Exception as e:
             QMessageBox.warning(
@@ -903,7 +918,11 @@ class MainWindow(QMainWindow):
 
 def run_app():
     """Run the application"""
-    QLoggingCategory.setFilterRules("qt.text.font.db.warning=false")
+    qInstallMessageHandler(_qt_message_filter)
+    QLoggingCategory.setFilterRules(
+        "qt.text.font.db.warning=false\n"
+        "qt.text.font.db.debug=false"
+    )
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
